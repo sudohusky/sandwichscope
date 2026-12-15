@@ -1,5 +1,7 @@
 # SandwichScope
 
+**Live demo: https://sandwichscope.vercel.app** · Repo: https://github.com/sudohusky/sandwichscope
+
 **A live toxic-flow monitor for Solana DEX pools.** SandwichScope scans recent
 pool trades for suspected sandwich (MEV) patterns — *attacker buy → victim buy
 → attacker sell* — quantifies how much was extracted, ranks repeat extractors,
@@ -95,10 +97,3 @@ Zero dependencies. Node ≥ 18.
 ## Built during the hackathon
 
 New project, built from 2026-12-12 for Long Tail. No pre-existing codebase.
-
-## Collaboration & PR Workflow
-
-- **No direct push to `main`**: `main` is protected by repository ruleset (`protect-main`).
-- **Branch + PR required**: `sudohusky` must create a feature branch for every change and open a Pull Request targeting `main`.
-- **Review & Merge**: `sudohusky` cannot self-approve or merge PRs. All PRs require review and approval from `salonbas` before merging.
-- **Concise PRs & Reviews**: Keep PR descriptions and review comments abstract and concise (summary of changes, key risks, verification) to minimize token usage.
