@@ -44,10 +44,39 @@
   .live i{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none;
     animation:pulse 2.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .lede{font-size:17px;line-height:1.5;color:var(--txt);max-width:720px;margin:16px 0 6px;text-wrap:pretty}
-  .lede b{font-weight:700}
-  .sub{color:var(--mut);max-width:720px;margin:0;text-wrap:pretty}
   .meta{color:var(--faint);font-size:13px;margin:14px 0 0;min-height:1.4em}
+
+  /* Hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;
+    align-items:center;margin:38px 0 6px}
+  .hero h2{font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-.025em;
+    line-height:1.06;margin:0 0 16px;text-wrap:balance}
+  .hero-sub{color:var(--mut);font-size:16.5px;line-height:1.6;max-width:520px;margin:0 0 24px;text-wrap:pretty}
+  .hero-sub b{color:var(--txt);font-weight:650}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:10px;
+    background:var(--accent);border:1px solid var(--accent);color:#fff;font-weight:700;font-size:15.5px;
+    touch-action:manipulation;transition:background-color .15s ease,border-color .15s ease}
+  .cta:hover{background:#e63a5c;border-color:#e63a5c;text-decoration:none}
+  .cta:active{background:#cf2f50}
+  .cta-ghost{background:transparent;border-color:var(--line);color:var(--txt)}
+  .cta-ghost:hover{background:var(--panel);border-color:#2a3a4c}
+  .hero-note{color:var(--faint);font-size:13px;margin:14px 0 0}
+
+  /* Sandwich diagram: the one memorable element */
+  .stack{border:1px solid var(--line);border-radius:16px;background:var(--panel-2);
+    padding:20px 20px 16px;min-width:0}
+  .stack figcaption{color:var(--faint);font-size:12.5px;margin-top:12px;line-height:1.5}
+  .stack svg{display:block;width:100%;height:auto}
+  .layer{transform-box:fill-box}
+  .layer-top{animation:squeeze-top 5s ease-in-out infinite}
+  .layer-bot{animation:squeeze-bot 5s ease-in-out infinite}
+  .layer-mid{animation:squeeze-mid 5s ease-in-out infinite;transform-origin:center}
+  @keyframes squeeze-top{0%,18%,82%,100%{transform:translateY(0)}42%,58%{transform:translateY(7px)}}
+  @keyframes squeeze-bot{0%,18%,82%,100%{transform:translateY(0)}42%,58%{transform:translateY(-7px)}}
+  @keyframes squeeze-mid{0%,18%,82%,100%{transform:scaleY(1)}42%,58%{transform:scaleY(.72)}}
+  .price-line{stroke-dasharray:5 5;animation:dash 5s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-40}}
 
   /* Stats */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
@@ -144,8 +173,16 @@
   footer{margin-top:48px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:18px}
   footer b{color:var(--txt)}
 
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:22px;margin:28px 0 2px}
+    .stack{max-width:520px}
+  }
   @media (max-width:720px){
     .wrap{padding:24px 16px 48px}
+    .hero h2{font-size:34px}
+    .hero-sub{font-size:15.5px;margin-bottom:18px}
+    .cta{flex:1 1 auto;justify-content:center}
+    .stack{padding:14px 14px 12px}
     .stats{grid-template-columns:repeat(2,1fr)}
     .flow{grid-template-columns:1fr}
     .arrow{transform:rotate(90deg);justify-self:center}
@@ -155,8 +192,8 @@
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .live i,.sk{animation:none}
-    button,tbody tr{transition:none}
+    .live i,.sk,.layer-top,.layer-bot,.layer-mid,.price-line{animation:none}
+    button,tbody tr,.cta{transition:none}
   }
 </style>
 </head>
@@ -174,10 +211,50 @@
       <h1 translate="no">Sandwich<span class="scope">Scope</span></h1>
       <span class="live"><i aria-hidden="true"></i>Live scan</span>
     </div>
-    <p class="lede">See which Solana pools are extracting value from ordinary traders — <b>before you trade in them.</b></p>
-    <p class="sub">SandwichScope scans recent DEX pool trades for suspected sandwich patterns
-    (attacker buy, victim buy, attacker sell), estimates the extraction, and grades each pool&rsquo;s toxic flow.
-    Every figure links to a verifiable Solana transaction.</p>
+    <div class="hero">
+      <div>
+        <h2>Who&rsquo;s eating your trade?</h2>
+        <p class="hero-sub">On Solana, a bot can buy right before you and sell right after,
+        pocketing the price move your trade created. SandwichScope scans DEX pool trades for
+        <b>suspected sandwich patterns</b>, estimates the extraction, and grades each pool&rsquo;s
+        toxic flow — every figure linked to an onchain transaction you can verify.</p>
+        <div class="hero-cta">
+          <a class="cta" href="#check-h">Check a pool before you trade</a>
+          <a class="cta cta-ghost" href="#feed-h">See suspected events</a>
+        </div>
+        <p class="hero-note">Live scan of trending pools below. Suspected means heuristic match, not proof of intent.</p>
+      </div>
+      <figure class="stack" style="margin:0" role="img"
+        aria-label="Diagram of a suspected sandwich: an attacker frontrun buy on top, your victim buy squeezed in the middle, and the attacker backrun sell below.">
+        <svg viewBox="0 0 460 252" fill="none" aria-hidden="true">
+          <!-- price impact guide -->
+          <line class="price-line" x1="392" y1="34" x2="392" y2="218" stroke="#64768a" stroke-width="1.5"/>
+          <path d="M392 34 l-5 9 h10 z" fill="#64768a"/>
+          <text x="392" y="22" text-anchor="middle" fill="#93a4b5" font-family="Inter,sans-serif" font-size="12" font-weight="600">price pushed up</text>
+          <text x="392" y="240" text-anchor="middle" fill="#64768a" font-family="Inter,sans-serif" font-size="12">then dumped</text>
+          <!-- top bun: frontrun -->
+          <g class="layer layer-top">
+            <path d="M30 84 a170 62 0 0 1 340 0 z" fill="#2a0e16" stroke="#fb4d6d" stroke-width="2"/>
+            <text x="200" y="64" text-anchor="middle" fill="#fb4d6d" font-family="Inter,sans-serif" font-size="14" font-weight="700">1 · Frontrun buy</text>
+            <text x="200" y="80" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">attacker wallet</text>
+          </g>
+          <!-- filling: victim -->
+          <g class="layer layer-mid">
+            <rect x="30" y="96" width="340" height="44" rx="10" fill="#2a1e05" stroke="#f5a623" stroke-width="2"/>
+            <text x="200" y="116" text-anchor="middle" fill="#f5a623" font-family="Inter,sans-serif" font-size="14" font-weight="700">2 · Your buy</text>
+            <text x="200" y="134" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">fills at the worse price</text>
+          </g>
+          <!-- bottom bun: backrun -->
+          <g class="layer layer-bot">
+            <path d="M30 152 h340 v20 a30 30 0 0 1 -30 30 h-280 a30 30 0 0 1 -30 -30 z" fill="#2a0e16" stroke="#fb4d6d" stroke-width="2"/>
+            <text x="200" y="176" text-anchor="middle" fill="#fb4d6d" font-family="Inter,sans-serif" font-size="14" font-weight="700">3 · Backrun sell</text>
+            <text x="200" y="194" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">same wallet, seconds later</text>
+          </g>
+        </svg>
+        <figcaption>One suspected sandwich: the same wallet on both sides of your trade,
+        inside a 15-second window. The middle layer pays for both buns.</figcaption>
+      </figure>
+    </div>
     <p class="meta" id="meta" aria-live="polite">Scanning trending Solana pools…</p>
   </header>
 
