@@ -158,6 +158,122 @@
     .live i,.sk{animation:none}
     button,tbody tr{transition:none}
   }
+
+  /* Hero (Tai design, adapted to page tokens) */
+.ss-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft);
+  background:
+    radial-gradient(60% 70% at 85% 20%,rgba(251,77,109,.14),transparent 70%),
+    radial-gradient(50% 60% at 10% 90%,rgba(245,166,35,.08),transparent 70%),
+    var(--bg)}
+.ss-hero__grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center;padding-top:52px;padding-bottom:48px}
+.ss-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--mut);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ss-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.ss-hero h1{margin:0;font-size:clamp(2.1rem,5.2vw,4.25rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.ss-hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--red),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ss-sub{margin:20px 0 0;max-width:34rem;color:var(--mut);font-size:clamp(1rem,1.3vw,1.175rem)}
+.ss-sub strong{color:var(--txt);font-weight:600}
+.ss-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:30px}
+.ss-cta{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:12px;background:linear-gradient(90deg,var(--red),var(--amber));color:#160a0d;font-weight:700;font-size:1rem;text-decoration:none;box-shadow:0 10px 30px -10px rgba(251,77,109,.55);transition:transform .15s ease,box-shadow .15s ease}
+.ss-cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,166,35,.5)}
+.ss-cta:focus-visible,.ss-pause:focus-visible{outline:2px solid var(--txt);outline-offset:3px}
+.ss-cta svg{width:16px;height:16px}
+.ss-note{color:var(--mut);font-size:.875rem}
+
+.ss-diagram{margin:0;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#121a26,#0d1219);box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
+.ss-diagram__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:var(--mut);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px}
+.ss-flag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(251,77,109,.5);background:rgba(251,77,109,.12);color:#ffb3c0;white-space:nowrap}
+.ss-pause{width:auto;min-height:0;appearance:none;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;cursor:pointer}
+.ss-pause:hover{color:var(--txt)}
+.ss-stack{position:relative;list-style:none;margin:0;padding:0 26px 0 0;display:grid;gap:10px}
+/* bracket tying the two attacker trades together around the victim */
+.ss-stack::after{content:"";position:absolute;right:4px;top:30px;bottom:30px;width:14px;border:2px solid var(--red);border-left:0;border-radius:0 12px 12px 0;opacity:.75}
+.ss-tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2)}
+.ss-tx__n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;color:#07090f}
+.ss-tx__body{min-width:0}
+.ss-tx__body b{display:block;font-size:.98rem;letter-spacing:-.01em}
+.ss-tx__body span{display:block;color:var(--mut);font-size:.82rem;line-height:1.35}
+.ss-tx__tag{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.ss-tx--attacker{border-color:rgba(251,77,109,.45);background:linear-gradient(90deg,rgba(251,77,109,.16),rgba(245,166,35,.08))}
+.ss-tx--attacker .ss-tx__n{background:linear-gradient(135deg,var(--red),var(--amber))}
+.ss-tx--attacker .ss-tx__tag{background:rgba(251,77,109,.18);color:#ffb3c0}
+.ss-tx--victim{border-color:rgba(245,166,35,.45);background:rgba(245,166,35,.07);margin:0 14px}
+.ss-tx--victim .ss-tx__n{background:var(--amber)}
+.ss-tx--victim .ss-tx__tag{background:rgba(245,166,35,.15);color:#ffd27a}
+.ss-price{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);color:var(--mut);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.ss-price svg{display:block;width:100%;height:44px;overflow:visible}
+.ss-price path{fill:none;stroke:url(#ssLine);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:0}
+.ss-cap{margin:12px 0 0;color:var(--mut);font-size:.8rem}
+
+@media (prefers-reduced-motion:no-preference){
+  .ss-tx{animation:7s ease-in-out infinite both}
+  .ss-tx--front{animation-name:ss-front}
+  .ss-tx--victim{animation-name:ss-victim}
+  .ss-tx--back{animation-name:ss-back}
+  .ss-flag{animation:ss-flag 7s ease-in-out infinite both}
+  .ss-price path{animation:ss-draw 7s ease-in-out infinite both}
+  .ss-eyebrow i{animation:ss-blink 2s ease-in-out infinite}
+  .ss-paused .ss-tx,.ss-paused .ss-flag,.ss-paused .ss-price path,.ss-paused .ss-eyebrow i{animation-play-state:paused}
+}
+@media (prefers-reduced-motion:reduce){
+  .ss-pause{display:none}
+  .ss-cta{transition:none}
+  .ss-cta:hover{transform:none}
+}
+@keyframes ss-front{
+  0%{opacity:0;transform:translateY(-14px)}
+  8%,20%{opacity:1;transform:none;box-shadow:0 0 0 1px var(--red),0 0 26px -6px var(--red)}
+  28%,70%{opacity:1;transform:none;box-shadow:none}
+  80%,94%{opacity:1;transform:translateY(6px);box-shadow:0 0 26px -6px var(--red)}
+  100%{opacity:1;transform:none;box-shadow:none}}
+@keyframes ss-victim{
+  0%,24%{opacity:.25;box-shadow:none;transform:none}
+  32%,44%{opacity:1;box-shadow:0 0 0 1px var(--amber),0 0 26px -6px var(--amber)}
+  52%,70%{opacity:1;box-shadow:none;transform:none}
+  80%,94%{opacity:1;transform:scale(.965);box-shadow:none}
+  100%{opacity:1;transform:none}}
+@keyframes ss-back{
+  0%,48%{opacity:0;transform:translateY(14px)}
+  56%,68%{opacity:1;transform:none;box-shadow:0 0 0 1px var(--amber),0 0 26px -6px var(--amber)}
+  74%{opacity:1;transform:none;box-shadow:none}
+  80%,94%{opacity:1;transform:translateY(-6px);box-shadow:0 0 26px -6px var(--amber)}
+  100%{opacity:1;transform:none;box-shadow:none}}
+@keyframes ss-flag{0%,72%{opacity:.25}80%,100%{opacity:1}}
+@keyframes ss-draw{0%,6%{stroke-dashoffset:100}72%,100%{stroke-dashoffset:0}}
+@keyframes ss-blink{50%{opacity:.35}}
+
+@media (max-width:900px){
+  .ss-hero__grid{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px;padding-bottom:44px}
+}
+@media (max-width:560px){
+  .ss-hero__grid{gap:18px;padding-top:20px;padding-bottom:20px}
+  .ss-eyebrow{margin-bottom:10px;font-size:11px;padding:3px 10px}
+  .ss-sub{margin-top:10px;font-size:.95rem;line-height:1.45}
+  .ss-actions{margin-top:16px}
+  .ss-note{display:none}
+  .ss-diagram{padding:12px;border-radius:16px}
+  .ss-diagram__head{margin-bottom:10px}
+  .ss-stack{gap:6px;padding-right:20px}
+  .ss-stack::after{top:24px;bottom:24px;width:11px;right:2px}
+  .ss-tx{padding:8px 10px;gap:10px;border-radius:12px}
+  .ss-tx--victim{margin:0 10px}
+  .ss-tx__n{width:24px;height:24px;font-size:12px}
+  .ss-tx__body b{font-size:.9rem}
+  .ss-tx__body span{font-size:.76rem}
+  .ss-tx__tag{display:none}
+  .ss-price,.ss-cap{display:none}
+}
+@media (max-width:560px) and (min-height:780px){
+  .ss-price{display:grid;margin-top:10px;padding-top:10px}
+  .ss-price svg{height:34px}
+}
+/* short phones: keep the whole hero on one screen */
+@media (max-width:560px) and (max-height:660px){
+  .ss-eyebrow,.ss-tx__body span{display:none}
+  .ss-hero h1{font-size:1.9rem}
+  .ss-sub{font-size:.9rem}
+  .ss-hero__grid{gap:14px;padding-top:16px;padding-bottom:16px}
+  .ss-cta{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -171,16 +287,61 @@
           <path d="M5 9h8" stroke="#f5a623" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </span>
-      <h1 translate="no">Sandwich<span class="scope">Scope</span></h1>
+      <p class="brand-name" translate="no" style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0">Sandwich<span class="scope" style="color:var(--accent)">Scope</span></p>
       <span class="live"><i aria-hidden="true"></i>Live scan</span>
     </div>
-    <p class="lede">See which Solana pools are extracting value from ordinary traders — <b>before you trade in them.</b></p>
-    <p class="sub">SandwichScope scans recent DEX pool trades for suspected sandwich patterns
-    (attacker buy, victim buy, attacker sell), estimates the extraction, and grades each pool&rsquo;s toxic flow.
-    Every figure links to a verifiable Solana transaction.</p>
-    <p class="meta" id="meta" aria-live="polite">Scanning trending Solana pools…</p>
   </header>
+<section class="ss-hero" id="hero" aria-labelledby="ss-hero-title">
+  <div class="ss-hero__grid">
+    <div class="ss-hero__copy">
+      <p class="ss-eyebrow"><i aria-hidden="true"></i>Sandwich attack detector</p>
+      <h1 id="ss-hero-title">Who's <em>eating</em> your trade?</h1>
+      <p class="ss-sub">SandwichScope scans Solana pools for <strong>suspected sandwich attacks</strong>: a buy placed just before a trade and a sell placed just after it. Every flagged pattern links straight to its transactions on-chain.</p>
+      <div class="ss-actions">
+        <a class="ss-cta" href="#check-h" data-ss-scroll>Check Your Pool
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg>
+        </a>
+        <span class="ss-note">Paste a pool or token address. No wallet needed.</span>
+      </div>
+    </div>
 
+    <figure class="ss-diagram" aria-labelledby="ss-diagram-cap">
+      <div class="ss-diagram__head">
+        <span class="ss-flag">Suspected sandwich</span>
+        <button class="ss-pause" type="button" aria-pressed="false" data-ss-pause>Pause animation</button>
+      </div>
+      <ol class="ss-stack">
+        <li class="ss-tx ss-tx--attacker ss-tx--front">
+          <span class="ss-tx__n" aria-hidden="true">1</span>
+          <div class="ss-tx__body"><b>Frontrun buy</b><span>Attacker buys first and pushes the price up</span></div>
+          <span class="ss-tx__tag">Attacker</span>
+        </li>
+        <li class="ss-tx ss-tx--victim">
+          <span class="ss-tx__n" aria-hidden="true">2</span>
+          <div class="ss-tx__body"><b>Victim buy</b><span>A normal trader fills at the worse price</span></div>
+          <span class="ss-tx__tag">Trader</span>
+        </li>
+        <li class="ss-tx ss-tx--attacker ss-tx--back">
+          <span class="ss-tx__n" aria-hidden="true">3</span>
+          <div class="ss-tx__body"><b>Backrun sell</b><span>Attacker sells right after and keeps the gap</span></div>
+          <span class="ss-tx__tag">Attacker</span>
+        </li>
+      </ol>
+      <div class="ss-price" aria-hidden="true">
+        <span>Pool price</span>
+        <svg viewBox="0 0 300 44" preserveAspectRatio="none">
+          <defs><linearGradient id="ssLine" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#fb4d6d"/><stop offset=".5" stop-color="#f5a623"/><stop offset="1" stop-color="#fb4d6d"/>
+          </linearGradient></defs>
+          <path pathLength="100" d="M2 36 L60 36 L95 22 L150 22 L185 6 L235 6 L270 34 L298 34"/>
+        </svg>
+      </div>
+      <figcaption class="ss-cap" id="ss-diagram-cap">Two trades from one attacker wrapped around someone else's buy, in the same block.</figcaption>
+    </figure>
+  </div>
+</section>
+
+    <p class="meta" id="meta" aria-live="polite">Scanning trending Solana pools…</p>
   <main id="main">
   <section aria-label="Scan summary">
     <div class="stats">
@@ -281,6 +442,25 @@
     <p>Data by CoinGecko API · Solana onchain DEX data · Built for Long Tail: CoinGecko API Hackathon on Solana (Trading &amp; Financial Markets).</p>
   </footer>
 </div>
+<script>
+(function(){
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cta=document.querySelector('[data-ss-scroll]');
+  if(cta)cta.addEventListener('click',function(e){
+    var target=document.getElementById('check-h'); if(!target)return;
+    e.preventDefault();
+    target.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+    var field=document.getElementById('addr');
+    if(field)setTimeout(function(){field.focus({preventScroll:true})},reduced?0:450);
+  });
+  var pause=document.querySelector('[data-ss-pause]'),hero=document.getElementById('hero');
+  if(pause&&hero)pause.addEventListener('click',function(){
+    var paused=hero.classList.toggle('ss-paused');
+    pause.setAttribute('aria-pressed',paused?'true':'false');
+    pause.textContent=paused?'Play animation':'Pause animation';
+  });
+})();
+</script>
 <script type="module">
 import { esc } from '/escape.js';
 const $=id=>document.getElementById(id);
