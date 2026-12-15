@@ -3,492 +3,310 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0e13">
-<meta name="description" content="SandwichScope scans Solana DEX pool trades for suspected sandwich patterns and toxic flow, with every figure linked to a verifiable transaction.">
-<title>SandwichScope — Solana toxic-flow monitor</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<title>SandwichScope — Spot suspected sandwich attacks on Solana</title>
+<meta name="description" content="SandwichScope scans Solana pools for suspected sandwich attacks and links every flagged pattern to its on-chain transactions.">
 <style>
-  :root{
-    --bg:#0a0e13; --panel:#10161f; --panel-2:#0d1219; --line:#1e2936; --line-soft:#16202c;
-    --txt:#e8eef4; --mut:#93a4b5; --faint:#64768a;
-    --red:#fb4d6d; --red-bg:#2a0e16; --amber:#f5a623; --amber-bg:#2a1e05;
-    --sky:#38bdf8; --sky-bg:#08222f; --teal:#2dd4bf; --teal-bg:#052b26;
-    --accent:#fb4d6d; --radius:12px;
-  }
-  *{box-sizing:border-box}
-  html{color-scheme:dark;scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--txt);
-    font:400 15px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
-  .wrap{max-width:1060px;margin:0 auto;padding:34px 20px 64px}
-  a{color:var(--sky);text-decoration:none}
-  a:hover{text-decoration:underline;text-underline-offset:3px}
-  :focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:4px}
-  .skip{position:absolute;left:-9999px;top:0;background:var(--panel);color:var(--txt);
-    padding:10px 16px;border:1px solid var(--line);border-radius:0 0 10px 0;z-index:10}
-  .skip:focus{left:0}
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- Page tokens (swap these to match the existing scheme) ---------- */
+:root{
+  --bg:#0a0c13; --surface:#121624; --surface-2:#181d2e; --line:#252b40;
+  --text:#eef0f7; --muted:#9aa3b8;
+  --brand-a:#9945ff; --brand-b:#14f195;
+  --attacker-a:#ff5c7a; --attacker-b:#ff9f45;
+  --victim:#14f195;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+.site-head{border-bottom:1px solid var(--line)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.brand span{background:linear-gradient(90deg,var(--brand-a),var(--brand-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.site-head small{color:var(--muted);font-family:var(--mono);font-size:12px}
 
-  /* Header */
-  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .mark{width:34px;height:34px;flex:none;border:1px solid var(--line);border-radius:9px;
-    display:grid;place-items:center;background:var(--panel)}
-  .mark svg{display:block}
-  h1{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
-  h1 .scope{color:var(--accent)}
-  .live{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:12.5px;
-    font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-  .live i{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none;
-    animation:pulse 2.4s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .meta{color:var(--faint);font-size:13px;margin:14px 0 0;min-height:1.4em}
+/* =========================== HERO: start =========================== */
+.ss-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(60% 70% at 85% 20%,rgba(153,69,255,.22),transparent 70%),
+    radial-gradient(50% 60% at 10% 90%,rgba(20,241,149,.12),transparent 70%),
+    var(--bg)}
+.ss-hero__grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:88px;padding-bottom:88px}
+.ss-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ss-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--brand-b);box-shadow:0 0 10px var(--brand-b)}
+.ss-hero h1{margin:0;font-size:clamp(2.1rem,5.2vw,4.25rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.ss-hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--attacker-a),var(--attacker-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ss-sub{margin:20px 0 0;max-width:34rem;color:var(--muted);font-size:clamp(1rem,1.3vw,1.175rem)}
+.ss-sub strong{color:var(--text);font-weight:600}
+.ss-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:30px}
+.ss-cta{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:12px;background:linear-gradient(90deg,var(--brand-a),var(--brand-b));color:#07090f;font-weight:700;font-size:1rem;text-decoration:none;box-shadow:0 10px 30px -10px rgba(153,69,255,.7);transition:transform .15s ease,box-shadow .15s ease}
+.ss-cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(20,241,149,.6)}
+.ss-cta:focus-visible,.ss-pause:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.ss-cta svg{width:16px;height:16px}
+.ss-note{color:var(--muted);font-size:.875rem}
 
-  /* Hero */
-  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;
-    align-items:center;margin:38px 0 6px}
-  .hero h2{font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-.025em;
-    line-height:1.06;margin:0 0 16px;text-wrap:balance}
-  .hero-sub{color:var(--mut);font-size:16.5px;line-height:1.6;max-width:520px;margin:0 0 24px;text-wrap:pretty}
-  .hero-sub b{color:var(--txt);font-weight:650}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  .cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:10px;
-    background:var(--accent);border:1px solid var(--accent);color:#fff;font-weight:700;font-size:15.5px;
-    touch-action:manipulation;transition:background-color .15s ease,border-color .15s ease}
-  .cta:hover{background:#e63a5c;border-color:#e63a5c;text-decoration:none}
-  .cta:active{background:#cf2f50}
-  .cta-ghost{background:transparent;border-color:var(--line);color:var(--txt)}
-  .cta-ghost:hover{background:var(--panel);border-color:#2a3a4c}
-  .hero-note{color:var(--faint);font-size:13px;margin:14px 0 0}
+.ss-diagram{margin:0;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(24,29,46,.9),rgba(18,22,36,.9));box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
+.ss-diagram__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:var(--muted);font-family:var(--mono);font-size:12px}
+.ss-flag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,92,122,.5);background:rgba(255,92,122,.12);color:#ffb3c0;white-space:nowrap}
+.ss-pause{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;cursor:pointer}
+.ss-pause:hover{color:var(--text)}
+.ss-stack{position:relative;list-style:none;margin:0;padding:0 26px 0 0;display:grid;gap:10px}
+/* bracket tying the two attacker trades together around the victim */
+.ss-stack::after{content:"";position:absolute;right:4px;top:30px;bottom:30px;width:14px;border:2px solid var(--attacker-a);border-left:0;border-radius:0 12px 12px 0;opacity:.75}
+.ss-tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2)}
+.ss-tx__n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-family:var(--mono);font-size:13px;font-weight:700;color:#07090f}
+.ss-tx__body{min-width:0}
+.ss-tx__body b{display:block;font-size:.98rem;letter-spacing:-.01em}
+.ss-tx__body span{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.ss-tx__tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.ss-tx--attacker{border-color:rgba(255,92,122,.45);background:linear-gradient(90deg,rgba(255,92,122,.16),rgba(255,159,69,.08))}
+.ss-tx--attacker .ss-tx__n{background:linear-gradient(135deg,var(--attacker-a),var(--attacker-b))}
+.ss-tx--attacker .ss-tx__tag{background:rgba(255,92,122,.18);color:#ffb3c0}
+.ss-tx--victim{border-color:rgba(20,241,149,.4);background:rgba(20,241,149,.07);margin:0 14px}
+.ss-tx--victim .ss-tx__n{background:var(--victim)}
+.ss-tx--victim .ss-tx__tag{background:rgba(20,241,149,.15);color:#8ff7cc}
+.ss-price{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.ss-price svg{display:block;width:100%;height:44px;overflow:visible}
+.ss-price path{fill:none;stroke:url(#ssLine);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:0}
+.ss-cap{margin:12px 0 0;color:var(--muted);font-size:.8rem}
 
-  /* Sandwich diagram: the one memorable element */
-  .stack{border:1px solid var(--line);border-radius:16px;background:var(--panel-2);
-    padding:20px 20px 16px;min-width:0}
-  .stack figcaption{color:var(--faint);font-size:12.5px;margin-top:12px;line-height:1.5}
-  .stack svg{display:block;width:100%;height:auto}
-  .layer{transform-box:fill-box}
-  .layer-top{animation:squeeze-top 5s ease-in-out infinite}
-  .layer-bot{animation:squeeze-bot 5s ease-in-out infinite}
-  .layer-mid{animation:squeeze-mid 5s ease-in-out infinite;transform-origin:center}
-  @keyframes squeeze-top{0%,18%,82%,100%{transform:translateY(0)}42%,58%{transform:translateY(7px)}}
-  @keyframes squeeze-bot{0%,18%,82%,100%{transform:translateY(0)}42%,58%{transform:translateY(-7px)}}
-  @keyframes squeeze-mid{0%,18%,82%,100%{transform:scaleY(1)}42%,58%{transform:scaleY(.72)}}
-  .price-line{stroke-dasharray:5 5;animation:dash 5s linear infinite}
-  @keyframes dash{to{stroke-dashoffset:-40}}
+@media (prefers-reduced-motion:no-preference){
+  .ss-tx{animation:7s ease-in-out infinite both}
+  .ss-tx--front{animation-name:ss-front}
+  .ss-tx--victim{animation-name:ss-victim}
+  .ss-tx--back{animation-name:ss-back}
+  .ss-flag{animation:ss-flag 7s ease-in-out infinite both}
+  .ss-price path{animation:ss-draw 7s ease-in-out infinite both}
+  .ss-eyebrow i{animation:ss-blink 2s ease-in-out infinite}
+  .ss-paused .ss-tx,.ss-paused .ss-flag,.ss-paused .ss-price path,.ss-paused .ss-eyebrow i{animation-play-state:paused}
+}
+@media (prefers-reduced-motion:reduce){
+  .ss-pause{display:none}
+  .ss-cta{transition:none}
+  .ss-cta:hover{transform:none}
+}
+@keyframes ss-front{
+  0%{opacity:0;transform:translateY(-14px)}
+  8%,20%{opacity:1;transform:none;box-shadow:0 0 0 1px var(--attacker-a),0 0 26px -6px var(--attacker-a)}
+  28%,70%{opacity:1;transform:none;box-shadow:none}
+  80%,94%{opacity:1;transform:translateY(6px);box-shadow:0 0 26px -6px var(--attacker-a)}
+  100%{opacity:1;transform:none;box-shadow:none}}
+@keyframes ss-victim{
+  0%,24%{opacity:.25;box-shadow:none;transform:none}
+  32%,44%{opacity:1;box-shadow:0 0 0 1px var(--victim),0 0 26px -6px var(--victim)}
+  52%,70%{opacity:1;box-shadow:none;transform:none}
+  80%,94%{opacity:1;transform:scale(.965);box-shadow:none}
+  100%{opacity:1;transform:none}}
+@keyframes ss-back{
+  0%,48%{opacity:0;transform:translateY(14px)}
+  56%,68%{opacity:1;transform:none;box-shadow:0 0 0 1px var(--attacker-b),0 0 26px -6px var(--attacker-b)}
+  74%{opacity:1;transform:none;box-shadow:none}
+  80%,94%{opacity:1;transform:translateY(-6px);box-shadow:0 0 26px -6px var(--attacker-b)}
+  100%{opacity:1;transform:none;box-shadow:none}}
+@keyframes ss-flag{0%,72%{opacity:.25}80%,100%{opacity:1}}
+@keyframes ss-draw{0%,6%{stroke-dashoffset:100}72%,100%{stroke-dashoffset:0}}
+@keyframes ss-blink{50%{opacity:.35}}
 
-  /* Stats */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
-    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:22px 0 8px}
-  .stat{background:var(--panel);padding:16px 18px;min-width:0}
-  .stat b{display:block;font-size:26px;font-weight:750;letter-spacing:-.01em;line-height:1.15;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stat span{display:block;color:var(--mut);font-size:12.5px;font-weight:600;
-    letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
-  .stat small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
-  .stat.hot b{color:var(--red)}
+@media (max-width:900px){
+  .ss-hero__grid{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px;padding-bottom:44px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .ss-hero__grid{gap:18px;padding-top:20px;padding-bottom:20px}
+  .ss-eyebrow{margin-bottom:10px;font-size:11px;padding:3px 10px}
+  .ss-sub{margin-top:10px;font-size:.95rem;line-height:1.45}
+  .ss-actions{margin-top:16px}
+  .ss-note{display:none}
+  .ss-diagram{padding:12px;border-radius:16px}
+  .ss-diagram__head{margin-bottom:10px}
+  .ss-stack{gap:6px;padding-right:20px}
+  .ss-stack::after{top:24px;bottom:24px;width:11px;right:2px}
+  .ss-tx{padding:8px 10px;gap:10px;border-radius:12px}
+  .ss-tx--victim{margin:0 10px}
+  .ss-tx__n{width:24px;height:24px;font-size:12px}
+  .ss-tx__body b{font-size:.9rem}
+  .ss-tx__body span{font-size:.76rem}
+  .ss-tx__tag{display:none}
+  .ss-price,.ss-cap{display:none}
+}
+@media (max-width:560px) and (min-height:780px){
+  .ss-price{display:grid;margin-top:10px;padding-top:10px}
+  .ss-price svg{height:34px}
+}
+/* short phones: keep the whole hero on one screen */
+@media (max-width:560px) and (max-height:660px){
+  .ss-eyebrow,.ss-tx__body span{display:none}
+  .ss-hero h1{font-size:1.9rem}
+  .ss-sub{font-size:.9rem}
+  .ss-hero__grid{gap:14px;padding-top:16px;padding-bottom:16px}
+  .ss-cta{min-height:44px}
+}
+/* ============================ HERO: end ============================ */
 
-  h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:38px 0 6px;scroll-margin-top:20px}
-  .h2-note{color:var(--mut);font-size:13.5px;margin:0 0 14px;max-width:720px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
-
-  /* Forms */
-  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .field.grow{flex:1 1 320px}
-  label{font-size:13px;font-weight:600;color:var(--mut)}
-  input,button{font:inherit;border-radius:10px;touch-action:manipulation}
-  input{border:1px solid var(--line);background:var(--panel-2);color:var(--txt);
-    padding:11px 14px;width:100%;min-height:44px}
-  input::placeholder{color:var(--faint)}
-  input:hover{border-color:#2a3a4c}
-  button{background:var(--accent);border:1px solid var(--accent);color:#fff;font-weight:700;
-    padding:11px 22px;min-height:44px;cursor:pointer;
-    transition:background-color .15s ease,border-color .15s ease}
-  button:hover{background:#e63a5c;border-color:#e63a5c}
-  button:active{background:#cf2f50}
-  button[disabled]{opacity:.55;cursor:wait}
-  .status{color:var(--mut);font-size:13.5px;min-height:1.4em}
-
-  /* Badges & confidence */
-  .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:999px;
-    font-size:12px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
-  .badge i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-  .TOXIC{background:var(--red-bg);color:var(--red)}
-  .RISKY{background:var(--amber-bg);color:var(--amber)}
-  .WATCH{background:var(--sky-bg);color:var(--sky)}
-  .CLEAN{background:var(--teal-bg);color:var(--teal)}
-  .conf{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
-    padding:2px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-  .conf i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-  .conf.high{color:var(--red)} .conf.medium{color:var(--amber)} .conf.low{color:var(--mut)}
-
-  /* Event cards */
-  .event{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px 18px;margin-bottom:12px}
-  .event-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-width:0}
-  .event-head .pool{font-weight:700;font-size:15.5px;min-width:0;overflow-wrap:anywhere}
-  .event-head .when{color:var(--faint);font-size:13px;margin-left:auto;white-space:nowrap}
-  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch;margin:14px 0 12px}
-  .step{background:var(--panel-2);border:1px solid var(--line-soft);border-left:3px solid var(--faint);
-    border-radius:8px;padding:10px 12px;min-width:0}
-  .step .role{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;
-    text-transform:uppercase;color:var(--mut)}
-  .step .amt{display:block;font-size:16px;font-weight:700;margin:2px 0 4px}
-  .step.attacker{border-left-color:var(--red)} .step.attacker .role{color:var(--red)}
-  .step.victim{border-left-color:var(--amber)} .step.victim .role{color:var(--amber)}
-  .arrow{align-self:center;color:var(--faint);font-size:15px}
-  .event-foot{color:var(--mut);font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 18px}
-  .event-foot b{color:var(--txt)}
-  .profit-pos{color:var(--red);font-weight:700}
-  .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12.5px;overflow-wrap:anywhere}
-
-  /* Tables */
-  table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
-  th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
-  tbody tr:last-child td{border-bottom:0}
-  tbody tr{transition:background-color .12s ease}
-  tbody tr:hover{background:rgba(255,255,255,.02)}
-  th{color:var(--faint);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-  td.num,th.num{text-align:right}
-  .pool-name{font-weight:650;overflow-wrap:anywhere}
-  .mut{color:var(--mut)} .small{font-size:13px}
-
-  /* Loading / empty / error */
-  .skeleton{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
-    padding:18px;margin-bottom:12px}
-  .sk{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--line-soft) 25%,#1c2836 50%,var(--line-soft) 75%);
-    background-size:200% 100%;animation:shimmer 1.6s linear infinite;margin-bottom:10px}
-  .sk.w40{width:40%}.sk.w70{width:70%}.sk.w55{width:55%}
-  @keyframes shimmer{to{background-position:-200% 0}}
-  .notice{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
-    padding:18px;color:var(--mut)}
-  .notice b{color:var(--txt)}
-  .notice.warn{border-color:#3a2c08;background:#171106}
-  .notice.warn b{color:var(--amber)}
-  .notice p{margin:0 0 6px}.notice p:last-child{margin:0}
-
-  footer{margin-top:48px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:18px}
-  footer b{color:var(--txt)}
-
-  @media (max-width:860px){
-    .hero{grid-template-columns:1fr;gap:22px;margin:28px 0 2px}
-    .stack{max-width:520px}
-  }
-  @media (max-width:720px){
-    .wrap{padding:24px 16px 48px}
-    .hero h2{font-size:34px}
-    .hero-sub{font-size:15.5px;margin-bottom:18px}
-    .cta{flex:1 1 auto;justify-content:center}
-    .stack{padding:14px 14px 12px}
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .flow{grid-template-columns:1fr}
-    .arrow{transform:rotate(90deg);justify-self:center}
-    .event-head .when{margin-left:0}
-    button{width:100%}
-    .row .field{flex:1 1 140px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    .live i,.sk,.layer-top,.layer-bot,.layer-mid,.price-line{animation:none}
-    button,tbody tr,.cta{transition:none}
-  }
+/* ---------- Stand-in sections (replace with the real page) ---------- */
+.section{padding:56px 0}
+.section h2{margin:0 0 6px;font-size:1.5rem;letter-spacing:-.02em}
+.section p.lead{margin:0 0 24px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.stat b{display:block;font-family:var(--mono);font-size:1.75rem}
+.stat span{color:var(--muted);font-size:.875rem}
+.check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;max-width:720px}
+.check label{grid-column:1/-1;font-size:.875rem;color:var(--muted)}
+.check input{min-width:0;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:.9rem}
+.check input:focus-visible{outline:2px solid var(--brand-b);outline-offset:2px}
+.check button{height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--text);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+#check-result{margin-top:16px;max-width:720px;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+#check-result code{color:var(--text);font-family:var(--mono)}
+@media (max-width:560px){
+  .section{padding:36px 0}
+  .stats,.check{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M2 4.5h14M2 13.5h14" stroke="#fb4d6d" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M5 9h8" stroke="#f5a623" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <h1 translate="no">Sandwich<span class="scope">Scope</span></h1>
-      <span class="live"><i aria-hidden="true"></i>Live scan</span>
-    </div>
-    <div class="hero">
-      <div>
-        <h2>Who&rsquo;s eating your trade?</h2>
-        <p class="hero-sub">On Solana, a bot can buy right before you and sell right after,
-        pocketing the price move your trade created. SandwichScope scans DEX pool trades for
-        <b>suspected sandwich patterns</b>, estimates the extraction, and grades each pool&rsquo;s
-        toxic flow — every figure linked to an onchain transaction you can verify.</p>
-        <div class="hero-cta">
-          <a class="cta" href="#check-h">Check a pool before you trade</a>
-          <a class="cta cta-ghost" href="#feed-h">See suspected events</a>
-        </div>
-        <p class="hero-note">Live scan of trending pools below. Suspected means heuristic match, not proof of intent.</p>
-      </div>
-      <figure class="stack" style="margin:0" role="img"
-        aria-label="Diagram of a suspected sandwich: an attacker frontrun buy on top, your victim buy squeezed in the middle, and the attacker backrun sell below.">
-        <svg viewBox="0 0 460 252" fill="none" aria-hidden="true">
-          <!-- price impact guide -->
-          <line class="price-line" x1="392" y1="34" x2="392" y2="218" stroke="#64768a" stroke-width="1.5"/>
-          <path d="M392 34 l-5 9 h10 z" fill="#64768a"/>
-          <text x="392" y="22" text-anchor="middle" fill="#93a4b5" font-family="Inter,sans-serif" font-size="12" font-weight="600">price pushed up</text>
-          <text x="392" y="240" text-anchor="middle" fill="#64768a" font-family="Inter,sans-serif" font-size="12">then dumped</text>
-          <!-- top bun: frontrun -->
-          <g class="layer layer-top">
-            <path d="M30 84 a170 62 0 0 1 340 0 z" fill="#2a0e16" stroke="#fb4d6d" stroke-width="2"/>
-            <text x="200" y="64" text-anchor="middle" fill="#fb4d6d" font-family="Inter,sans-serif" font-size="14" font-weight="700">1 · Frontrun buy</text>
-            <text x="200" y="80" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">attacker wallet</text>
-          </g>
-          <!-- filling: victim -->
-          <g class="layer layer-mid">
-            <rect x="30" y="96" width="340" height="44" rx="10" fill="#2a1e05" stroke="#f5a623" stroke-width="2"/>
-            <text x="200" y="116" text-anchor="middle" fill="#f5a623" font-family="Inter,sans-serif" font-size="14" font-weight="700">2 · Your buy</text>
-            <text x="200" y="134" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">fills at the worse price</text>
-          </g>
-          <!-- bottom bun: backrun -->
-          <g class="layer layer-bot">
-            <path d="M30 152 h340 v20 a30 30 0 0 1 -30 30 h-280 a30 30 0 0 1 -30 -30 z" fill="#2a0e16" stroke="#fb4d6d" stroke-width="2"/>
-            <text x="200" y="176" text-anchor="middle" fill="#fb4d6d" font-family="Inter,sans-serif" font-size="14" font-weight="700">3 · Backrun sell</text>
-            <text x="200" y="194" text-anchor="middle" fill="#93a4b5" font-family="JetBrains Mono,monospace" font-size="12">same wallet, seconds later</text>
-          </g>
-        </svg>
-        <figcaption>One suspected sandwich: the same wallet on both sides of your trade,
-        inside a 15-second window. The middle layer pays for both buns.</figcaption>
-      </figure>
-    </div>
-    <p class="meta" id="meta" aria-live="polite">Scanning trending Solana pools…</p>
-  </header>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" id="top">Sandwich<span>Scope</span></a>
+    <small>Solana</small>
+  </div>
+</header>
 
-  <main id="main">
-  <section aria-label="Scan summary">
+<main>
+<!-- =========================== HERO: start =========================== -->
+<section class="ss-hero" id="hero" aria-labelledby="ss-hero-title">
+  <div class="wrap ss-hero__grid">
+    <div class="ss-hero__copy">
+      <p class="ss-eyebrow"><i aria-hidden="true"></i>Sandwich attack detector</p>
+      <h1 id="ss-hero-title">Who's <em>eating</em> your trade?</h1>
+      <p class="ss-sub">SandwichScope scans Solana pools for <strong>suspected sandwich attacks</strong>: a buy placed just before a trade and a sell placed just after it. Every flagged pattern links straight to its transactions on-chain.</p>
+      <div class="ss-actions">
+        <a class="ss-cta" href="#check" data-ss-scroll>Check Your Pool
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg>
+        </a>
+        <span class="ss-note">Paste a pool or token address. No wallet needed.</span>
+      </div>
+    </div>
+
+    <figure class="ss-diagram" aria-labelledby="ss-diagram-cap">
+      <div class="ss-diagram__head">
+        <span class="ss-flag">Suspected sandwich</span>
+        <button class="ss-pause" type="button" aria-pressed="false" data-ss-pause>Pause animation</button>
+      </div>
+      <ol class="ss-stack">
+        <li class="ss-tx ss-tx--attacker ss-tx--front">
+          <span class="ss-tx__n" aria-hidden="true">1</span>
+          <div class="ss-tx__body"><b>Frontrun buy</b><span>Attacker buys first and pushes the price up</span></div>
+          <span class="ss-tx__tag">Attacker</span>
+        </li>
+        <li class="ss-tx ss-tx--victim">
+          <span class="ss-tx__n" aria-hidden="true">2</span>
+          <div class="ss-tx__body"><b>Victim buy</b><span>A normal trader fills at the worse price</span></div>
+          <span class="ss-tx__tag">Trader</span>
+        </li>
+        <li class="ss-tx ss-tx--attacker ss-tx--back">
+          <span class="ss-tx__n" aria-hidden="true">3</span>
+          <div class="ss-tx__body"><b>Backrun sell</b><span>Attacker sells right after and keeps the gap</span></div>
+          <span class="ss-tx__tag">Attacker</span>
+        </li>
+      </ol>
+      <div class="ss-price" aria-hidden="true">
+        <span>Pool price</span>
+        <svg viewBox="0 0 300 44" preserveAspectRatio="none">
+          <defs><linearGradient id="ssLine" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#ff5c7a"/><stop offset=".5" stop-color="#14f195"/><stop offset="1" stop-color="#ff9f45"/>
+          </linearGradient></defs>
+          <path pathLength="100" d="M2 36 L60 36 L95 22 L150 22 L185 6 L235 6 L270 34 L298 34"/>
+        </svg>
+      </div>
+      <figcaption class="ss-cap" id="ss-diagram-cap">Two trades from one attacker wrapped around someone else's buy, in the same block.</figcaption>
+    </figure>
+  </div>
+</section>
+<!-- ============================ HERO: end ============================ -->
+
+<!-- Stand-in: the existing stats block goes here -->
+<section class="section" id="stats" aria-labelledby="stats-title">
+  <div class="wrap">
+    <h2 id="stats-title">Stats</h2>
+    <p class="lead">Sample numbers for layout only.</p>
     <div class="stats">
-      <div class="stat"><b id="s-pools">–</b><span>Pools scanned</span><small>trending, latest window</small></div>
-      <div class="stat"><b id="s-trades">–</b><span>Trades analyzed</span><small>buys &amp; sells checked</small></div>
-      <div class="stat hot"><b id="s-events">–</b><span>Suspected sandwiches</span><small>heuristic matches</small></div>
-      <div class="stat hot"><b id="s-extracted">–</b><span>Est. extraction</span><small>profitable events only</small></div>
+      <div class="stat"><b>1,284</b><span>Pools scanned</span></div>
+      <div class="stat"><b>312</b><span>Suspected sandwiches</span></div>
+      <div class="stat"><b>47</b><span>Suspected attacker wallets</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section aria-labelledby="check-h">
-    <h2 id="check-h">Check a pool or token</h2>
-    <p class="h2-note">Paste an address to grade its toxic flow before you trade. A scan takes a few seconds.</p>
-    <form class="row" id="check-form">
-      <div class="field grow">
-        <label for="addr">Pool address or token mint</label>
-        <input id="addr" name="address" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="e.g. 8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj…">
-      </div>
-      <button id="check" type="submit">Scan pool</button>
+<!-- Stand-in: the existing "Check a pool or token" block goes here (keep id="check") -->
+<section class="section" id="check" aria-labelledby="check-title">
+  <div class="wrap">
+    <h2 id="check-title">Check a pool or token</h2>
+    <p class="lead">Paste a Solana pool or token address to look for suspected sandwich patterns.</p>
+    <form class="check" id="check-form" novalidate>
+      <label for="check-input">Pool or token address</label>
+      <input id="check-input" name="address" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="e.g. 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2">
+      <button type="submit">Scan Now</button>
     </form>
-    <p class="status" id="check-status" aria-live="polite"></p>
-    <div id="check-result"></div>
-  </section>
+    <p id="check-result" role="status" aria-live="polite"></p>
+  </div>
+</section>
+</main>
 
-  <section aria-labelledby="feed-h">
-    <h2 id="feed-h">Suspected sandwich feed</h2>
-    <p class="h2-note">Latest suspected events across trending pools. Confidence reflects timing tightness,
-    slot gap, and realized profit — not proof of intent.</p>
-    <div id="feed" aria-live="polite">
-      <div class="skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div><div class="sk w55"></div></div>
-      <div class="skeleton" aria-hidden="true"><div class="sk w55"></div><div class="sk w70"></div><div class="sk w40"></div></div>
-      <p class="sr-only">Loading suspected sandwich feed…</p>
-    </div>
-  </section>
+<script>
+(function () {
+  'use strict';
+  // Reuse the page's esc() when it exists; otherwise fall back to this one.
+  var esc = typeof window.esc === 'function' ? window.esc : function (value) {
+    return String(value == null ? '' : value).replace(/[&<>"'`]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+    });
+  };
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  <section aria-labelledby="pools-h">
-    <h2 id="pools-h">Pool toxicity</h2>
-    <p class="h2-note">Grades run CLEAN → WATCH → RISKY → TOXIC, based on suspected-event frequency
-    and extraction relative to volume.</p>
-    <div class="card scroll-x" style="padding:6px 8px">
-      <table id="pools">
-        <caption class="sr-only">Toxicity grade per scanned pool</caption>
-        <thead><tr>
-          <th scope="col">Pool</th><th scope="col">Grade</th>
-          <th scope="col" class="num">Events</th><th scope="col" class="num">Per 100 buys</th>
-          <th scope="col" class="num">Extracted</th><th scope="col" class="num">bps of volume</th>
-          <th scope="col" class="num">Reserve</th><th scope="col">Window</th>
-        </tr></thead>
-        <tbody><tr><td colspan="8" class="mut">Scanning…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="attackers-h">
-    <h2 id="attackers-h">Repeat extractors</h2>
-    <p class="h2-note">Wallets appearing on the attacker side of multiple suspected events in this window.</p>
-    <div class="card scroll-x" style="padding:6px 8px">
-      <table id="attackers">
-        <caption class="sr-only">Wallets with repeated suspected extraction</caption>
-        <thead><tr>
-          <th scope="col">Wallet</th><th scope="col" class="num">Events</th>
-          <th scope="col" class="num">Profit (profitable)</th><th scope="col" class="num">Victim volume</th>
-        </tr></thead>
-        <tbody><tr><td colspan="4" class="mut">Scanning…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="est-h">
-    <h2 id="est-h">Pre-trade MEV risk estimate</h2>
-    <p class="h2-note">How much price impact your trade creates — and how worth frontrunning that makes it.</p>
-    <div class="card">
-      <form class="row" id="est-form">
-        <div class="field">
-          <label for="est-reserve">Pool reserve (USD)</label>
-          <input id="est-reserve" name="reserve" type="number" inputmode="decimal" min="0" value="80000" style="width:160px">
-        </div>
-        <div class="field">
-          <label for="est-trade">Your trade (USD)</label>
-          <input id="est-trade" name="trade" type="number" inputmode="decimal" min="0" value="1000" style="width:140px">
-        </div>
-        <button id="est-btn" type="submit">Estimate risk</button>
-      </form>
-      <p id="est-out" class="small" aria-live="polite" style="margin:14px 0 0"></p>
-      <p class="mut small" style="margin:8px 0 0">Constant-product impact vs. the quote side of the pool (reserve ÷ 2).
-      Suggested max slippage = impact + buffer. Bigger impact = more worth frontrunning.</p>
-    </div>
-  </section>
-  </main>
-
-  <footer>
-    <p><b>Methodology.</b> An event = same wallet buys, ≥1 other wallet buys, then the first wallet sells
-    85–115% of the base-token amount within 15 seconds. Confidence rises with tighter timing, smaller slot
-    gap, and realized profit. This is a heuristic: fast scalping or arbitrage can look similar, so events are
-    labelled <i>suspected</i> and every transaction is linked for verification. Victim overpay is estimated
-    against the last trade price before the frontrun.</p>
-    <p>Data by CoinGecko API · Solana onchain DEX data · Built for Long Tail: CoinGecko API Hackathon on Solana (Trading &amp; Financial Markets).</p>
-  </footer>
-</div>
-<script type="module">
-import { esc } from '/escape.js';
-const $=id=>document.getElementById(id);
-const usdFmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
-const numFmt=new Intl.NumberFormat('en-US');
-const timeFmt=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
-const usd=n=>usdFmt.format(Number.isFinite(Number(n))?Number(n):0);
-const short=a=>a.slice(0,6)+'…'+a.slice(-4);
-const txLink=h=>`<a class="mono" href="https://solscan.io/tx/${encodeURIComponent(h)}" target="_blank" rel="noopener" aria-label="View transaction ${esc(short(String(h)))} on Solscan">${esc(short(String(h)))}</a>`;
-const ago=ts=>{const s=Math.max(0,Math.floor(Date.now()/1000-ts));return s<60?s+'s ago':Math.floor(s/60)+'m ago'};
-const badge=g=>`<span class="badge ${esc(g)}"><i aria-hidden="true"></i>${esc(g)}</span>`;
-const conf=c=>`<span class="conf ${esc(c)}"><i aria-hidden="true"></i>${esc(c)} confidence</span>`;
-
-/* Turn raw API errors into something a trader can act on. */
-function friendlyError(raw){
-  const s=String(raw||'');
-  if(/429|rate.?limit|too many/i.test(s))
-    return {title:'Data provider rate limit',body:'The onchain data source is throttling requests right now. Wait a few seconds and scan again — the next automatic refresh usually clears it.'};
-  if(/not found|no pool|invalid/i.test(s))
-    return {title:'No pool found for that address',body:'Check the address is a Solana pool or token mint, then try again.'};
-  return {title:'Scan unavailable',body:'The scan could not complete. Try again in a few seconds; if it persists, the data provider may be down.'};
-}
-const errorNotice=raw=>{const e=friendlyError(raw);
-  return `<div class="notice warn" role="alert"><p><b>${esc(e.title)}.</b></p><p>${esc(e.body)}</p></div>`};
-
-function eventCard(e){
-  return `<article class="event">
-    <div class="event-head">
-      <span class="pool">${esc(e.poolName||'Unknown pool')}</span>
-      ${conf(e.confidence)}
-      <span class="when">${ago(e.startTs)} · ${e.dtSec}s window · +${e.slotDiff} slots</span>
-    </div>
-    <div class="flow">
-      <div class="step attacker"><span class="role">1 · Frontrun buy</span>
-        <span class="amt">${usd(e.attackerBuyUsd)}</span>${txLink(e.buyTx)}</div>
-      <span class="arrow" aria-hidden="true">→</span>
-      <div class="step victim"><span class="role">2 · Victim buy${e.victimCount>1?'s':''} ×${e.victimCount}</span>
-        <span class="amt">${usd(e.victimVolUsd)}</span>${e.victims.slice(0,2).map(v=>txLink(v.tx)).join(' ')}</div>
-      <span class="arrow" aria-hidden="true">→</span>
-      <div class="step attacker"><span class="role">3 · Backrun sell</span>
-        <span class="amt">${usd(e.attackerSellUsd)}</span>${txLink(e.sellTx)}</div>
-    </div>
-    <div class="event-foot">
-      <span>Attacker <span class="mono">${esc(short(String(e.attacker)))}</span></span>
-      <span>Profit <span class="${e.profitUsd>0?'profit-pos':''}">${usd(e.profitUsd)}</span></span>
-      <span>Est. victim overpay <b>${usd(e.victimOverpayUsd)}</b></span>
-    </div>
-  </article>`;
-}
-
-let firstLoad=true;
-async function load(){
-  try{
-    const r=await fetch('/api/scan'); const d=await r.json();
-    if(d.error) throw new Error(d.error);
-    $('meta').textContent=`Source: ${d.source} · scanned ${timeFmt.format(new Date(d.scannedAt))} · refreshes every 60s`;
-    $('s-pools').textContent=numFmt.format(d.totals.poolsScanned);
-    $('s-trades').textContent=numFmt.format(d.totals.tradesScanned);
-    $('s-events').textContent=numFmt.format(d.totals.events);
-    $('s-extracted').textContent=usd(d.totals.extractedUsd);
-    $('feed').innerHTML=d.events.length?d.events.slice(0,20).map(eventCard).join('')
-      :`<div class="notice"><p><b>No suspected sandwiches in this window.</b></p>
-        <p>That is a real result for these trending pools. Try scanning a hot, low-liquidity pool above.</p></div>`;
-    document.querySelector('#pools tbody').innerHTML=d.pools.map(p=>p.error
-      ?`<tr><td class="pool-name">${esc(p.name||'Unknown pool')}</td>
-         <td colspan="7" class="mut">${esc(friendlyError(p.error).title)} — will retry on next refresh</td></tr>`
-      :`<tr><td><span class="pool-name">${esc(p.name)}</span><br>
-         <span class="mono mut">${esc(short(String(p.address)))}</span> <span class="mut small">${esc(p.origin||'')}</span></td>
-        <td>${badge(p.grade.grade)}</td>
-        <td class="num">${p.summary.eventCount} <span class="mut">(${p.summary.highConfCount} high)</span></td>
-        <td class="num">${p.summary.eventsPer100Buys.toFixed(1)}</td>
-        <td class="num">${usd(p.summary.extractedUsd)}</td>
-        <td class="num">${p.summary.extractedBps.toFixed(1)}</td>
-        <td class="num">${usd(p.reserveUsd)}</td>
-        <td>${numFmt.format(p.summary.tradeCount)} trades / ${p.summary.spanMin.toFixed(0)}m</td></tr>`).join('');
-    document.querySelector('#attackers tbody').innerHTML=d.attackers.length?d.attackers.slice(0,10).map(a=>
-      `<tr><td class="mono"><a href="https://solscan.io/account/${encodeURIComponent(a.wallet)}" target="_blank" rel="noopener">${esc(short(String(a.wallet)))}</a></td>
-       <td class="num">${a.events}</td><td class="num">${usd(a.profitUsd)}</td><td class="num">${usd(a.victimVolUsd)}</td></tr>`).join('')
-      :'<tr><td colspan="4" class="mut">No repeat extractors in the current window.</td></tr>';
-    firstLoad=false;
-  }catch(err){
-    if(firstLoad){
-      $('meta').textContent='Live scan unavailable — retrying automatically…';
-      $('feed').innerHTML=errorNotice(err.message);
-    }else{
-      $('meta').textContent='Refresh failed — showing last successful scan. Retrying…';
-    }
+  // CTA: scroll to the "Check a pool or token" section and focus its input.
+  var cta = document.querySelector('[data-ss-scroll]');
+  if (cta) {
+    cta.addEventListener('click', function (e) {
+      var id = (cta.getAttribute('href') || '').slice(1);
+      var target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      var field = target.querySelector('input, select, textarea, button');
+      if (field) field.focus({ preventScroll: true });
+    });
   }
-}
-load(); setInterval(load,60000);
 
-$('check-form').addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  const addr=$('addr').value.trim();
-  if(!addr){$('check-status').textContent='Paste a pool address or token mint first.';$('addr').focus();return}
-  const btn=$('check'); btn.disabled=true; btn.textContent='Scanning…';
-  $('check-status').textContent='Scanning pool trades — this takes a few seconds…';
-  $('check-result').innerHTML='<div class="skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div></div>';
-  try{
-    const r=await fetch('/api/pool/'+encodeURIComponent(addr)); const d=await r.json();
-    if(d.error) throw new Error(d.error);
-    $('check-status').textContent='';
-    $('check-result').innerHTML=
-      `<div class="card"><div class="event-head">
-         <span class="pool">${esc(d.name)}</span>${badge(d.grade.grade)}
-         <span class="mut small">${esc(d.grade.label)} · ${numFmt.format(d.summary.tradeCount)} trades / ${d.summary.spanMin.toFixed(0)}m · reserve ${usd(d.reserveUsd)}</span>
-       </div>
-       <div style="margin-top:14px">${d.events.length?d.events.map(eventCard).join('')
-         :'<p class="mut" style="margin:0">No suspected sandwiches in the scanned window for this pool.</p>'}</div></div>`;
-  }catch(err){
-    $('check-status').textContent='';
-    $('check-result').innerHTML=errorNotice(err.message);
-  }finally{
-    btn.disabled=false; btn.textContent='Scan pool';
+  // Pause / play the diagram animation.
+  var pause = document.querySelector('[data-ss-pause]');
+  var hero = document.getElementById('hero');
+  if (pause && hero) {
+    pause.addEventListener('click', function () {
+      var paused = hero.classList.toggle('ss-paused');
+      pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pause.textContent = paused ? 'Play animation' : 'Pause animation';
+    });
   }
-});
 
-$('est-form').addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  const q=new URLSearchParams({reserve:$('est-reserve').value,trade:$('est-trade').value});
-  try{
-    const d=await (await fetch('/api/estimate?'+q)).json();
-    if(d.error) throw new Error(d.error);
-    $('est-out').innerHTML=
-      `Price impact ≈ <b>${d.impactBps.toFixed(0)} bps</b> · MEV attractiveness <b>${esc(d.verdict)}</b> ·
-       suggested max slippage <b>${(d.suggestedMaxSlippageBps/100).toFixed(2)}%</b>`+
-       (d.splitInto>1?` · consider splitting into ~${d.splitInto} trades or using a private route.`:'');
-  }catch(err){
-    $('est-out').textContent=friendlyError(err.message).body;
+  // Stand-in scan form: validates and echoes the address, always escaped.
+  var form = document.getElementById('check-form');
+  var input = document.getElementById('check-input');
+  var result = document.getElementById('check-result');
+  if (form && input && result) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var value = input.value.trim();
+      if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) {
+        result.innerHTML = 'That does not look like a Solana address: <code>' + esc(value.slice(0, 64)) + '</code>';
+        return;
+      }
+      result.innerHTML = 'Address accepted: <code>' + esc(value) + '</code>. The scanner is not connected in this preview.';
+    });
   }
-});
+})();
 </script>
 </body>
 </html>
